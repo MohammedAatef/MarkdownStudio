@@ -11,7 +11,7 @@
     <RootNamespace>MarkdownStudio.App</RootNamespace>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <Product>Markdown Studio</Product>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Description>محرر Markdown يدعم الكتابة من اليمين لليسار</Description>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>

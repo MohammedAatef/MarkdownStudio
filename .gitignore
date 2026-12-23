@@ -1,0 +1,23 @@
+# Build output
+bin/
+obj/
+publish/
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+
+# Test results & coverage
+TestResults/
+coverage*.xml
+coverage*.json
+
+# Release artifacts
+*.zip
+
+# OS junk
+Thumbs.db
+.DS_Store

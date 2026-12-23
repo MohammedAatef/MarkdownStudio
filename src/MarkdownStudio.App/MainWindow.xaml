@@ -1,0 +1,951 @@
+<Window x:Class="MarkdownStudio.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        xmlns:behaviors="clr-namespace:MarkdownStudio.App.Behaviors"
+        xmlns:controls="clr-namespace:MarkdownStudio.App.Controls"
+        xmlns:vm="clr-namespace:MarkdownStudio.App.ViewModels"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
+        Title="{Binding WindowTitle}"
+        Width="1320"
+        Height="820"
+        MinWidth="860"
+        MinHeight="540"
+        FlowDirection="RightToLeft"
+        FontFamily="Segoe UI Variable Text, Segoe UI, Tahoma"
+        Background="{DynamicResource App.WindowBackground}"
+        Foreground="{DynamicResource App.TextPrimary}"
+        AllowDrop="True"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.InputBindings>
+        <KeyBinding Gesture="Ctrl+N" Command="{Binding NewDocumentCommand}" />
+        <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenFilesCommand}" />
+        <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveCommand}" />
+        <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding SaveAsCommand}" />
+        <KeyBinding Gesture="Ctrl+W" Command="{Binding CloseTabCommand}" />
+        <KeyBinding Gesture="Ctrl+B" Command="{Binding ToggleBoldCommand}" />
+        <KeyBinding Gesture="Ctrl+I" Command="{Binding ToggleItalicCommand}" />
+        <KeyBinding Gesture="Ctrl+E" Command="{Binding ToggleInlineCodeCommand}" />
+        <KeyBinding Gesture="Ctrl+K" Command="{Binding InsertLinkCommand}" />
+        <KeyBinding Gesture="Ctrl+F" Command="{Binding OpenFindCommand}" />
+        <KeyBinding Gesture="Ctrl+H" Command="{Binding OpenReplaceCommand}" />
+        <KeyBinding Gesture="Ctrl+P" Command="{Binding PrintDocumentCommand}" />
+        <KeyBinding Gesture="Ctrl+OemPlus" Command="{Binding ZoomInFontCommand}" />
+        <KeyBinding Gesture="Ctrl+OemMinus" Command="{Binding ZoomOutFontCommand}" />
+    </Window.InputBindings>
+
+    <materialDesign:DialogHost IsOpen="{Binding IsUrlImportOpen}"
+                               CloseOnClickAway="True">
+        <materialDesign:DialogHost.DialogContent>
+            <materialDesign:Card Width="460"
+                                 Padding="22"
+                                 UniformCornerRadius="12"
+                                 Background="{DynamicResource App.Surface}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <materialDesign:PackIcon Kind="CloudDownloadOutline"
+                                                 Width="22"
+                                                 Height="22"
+                                                 Foreground="{DynamicResource App.Accent}"
+                                                 VerticalAlignment="Center"
+                                                 Margin="0,0,8,0" />
+                        <TextBlock Text="استيراد ملف Markdown من رابط"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource App.TextPrimary}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <TextBlock Text="أدخل رابط ملف Markdown عام (مثل رابط README على GitHub):"
+                               FontSize="12.5"
+                               Foreground="{DynamicResource App.TextMuted}"
+                               Margin="0,0,0,10" />
+
+                    <TextBox Text="{Binding ImportUrlText, UpdateSourceTrigger=PropertyChanged}"
+                             FlowDirection="LeftToRight"
+                             FontSize="13.5"
+                             Padding="10,8"
+                             materialDesign:HintAssist.Hint="https://github.com/user/repo/blob/main/README.md"
+                             materialDesign:TextFieldAssist.HasClearButton="True" />
+
+                    <ProgressBar IsIndeterminate="True"
+                                 Margin="0,12,0,0"
+                                 Visibility="{Binding IsImportingUrl, Converter={StaticResource BoolToVis}}" />
+
+                    <StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Left"
+                                Margin="0,18,0,0">
+                        <Button Content="استيراد"
+                                Command="{Binding ConfirmUrlImportCommand}"
+                                Background="{DynamicResource App.Accent}"
+                                Foreground="{DynamicResource App.AccentForeground}"
+                                Padding="18,6"
+                                Margin="0,0,8,0" />
+                        <Button Content="إلغاء"
+                                Style="{StaticResource ToolbarIconButtonStyle}"
+                                Command="{Binding CancelUrlImportCommand}"
+                                Padding="14,6" />
+                    </StackPanel>
+                </StackPanel>
+            </materialDesign:Card>
+        </materialDesign:DialogHost.DialogContent>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Row 0: Top Application Header Bar -->
+            <materialDesign:ColorZone Grid.Row="0"
+                                      Mode="Custom"
+                                      Background="{DynamicResource App.Surface}"
+                                      Foreground="{DynamicResource App.TextPrimary}"
+                                      Padding="14,8"
+                                      BorderBrush="{DynamicResource App.Border}"
+                                      BorderThickness="0,0,0,1">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Brand + File Operations -->
+                    <StackPanel Grid.Column="0"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center">
+                        <Border Background="{DynamicResource App.Accent}"
+                                CornerRadius="8"
+                                Padding="7,4"
+                                Margin="0,0,10,0">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="LanguageMarkdownOutline"
+                                                         Width="20"
+                                                         Height="20"
+                                                         Foreground="{DynamicResource App.AccentForeground}"
+                                                         VerticalAlignment="Center" />
+                                <TextBlock Text="Markdown Studio"
+                                           FontWeight="Bold"
+                                           FontSize="13.5"
+                                           Foreground="{DynamicResource App.AccentForeground}"
+                                           Margin="6,0,2,0"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+
+                        <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                                Command="{Binding NewDocumentCommand}"
+                                ToolTip="مستند جديد (Ctrl+N)">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="FilePlusOutline" Width="17" Height="17" VerticalAlignment="Center" />
+                                <TextBlock Text="جديد" Margin="5,0,0,0" FontSize="12.5" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                                Command="{Binding OpenFilesCommand}"
+                                ToolTip="فتح ملف Markdown (Ctrl+O)">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="FolderOpenOutline" Width="17" Height="17" VerticalAlignment="Center" />
+                                <TextBlock Text="فتح" Margin="5,0,0,0" FontSize="12.5" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                                Command="{Binding SaveCommand}"
+                                ToolTip="حفظ (Ctrl+S)">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="ContentSaveOutline" Width="17" Height="17" VerticalAlignment="Center" />
+                                <TextBlock Text="حفظ" Margin="5,0,0,0" FontSize="12.5" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                                Command="{Binding SaveAsCommand}"
+                                ToolTip="حفظ باسم (Ctrl+Shift+S)">
+                            <materialDesign:PackIcon Kind="ContentSaveEditOutline" Width="17" Height="17" />
+                        </Button>
+
+                        <Rectangle Style="{StaticResource ToolbarSeparatorStyle}" />
+
+                        <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                                Command="{Binding OpenUrlImportCommand}"
+                                ToolTip="استيراد من رابط (GitHub / Raw URL)">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="CloudDownloadOutline" Width="17" Height="17" VerticalAlignment="Center" />
+                                <TextBlock Text="استيراد رابط" Margin="5,0,0,0" FontSize="12.5" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                                Command="{Binding ExportHtmlCommand}"
+                                ToolTip="تصدير كصفحة HTML مستقلة">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="LanguageHtml5" Width="17" Height="17" VerticalAlignment="Center" />
+                                <TextBlock Text="HTML" Margin="4,0,0,0" FontSize="12.5" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                                Command="{Binding ExportPdfCommand}"
+                                ToolTip="تصدير كمستند PDF">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="FilePdfBox" Width="17" Height="17" VerticalAlignment="Center" />
+                                <TextBlock Text="PDF" Margin="4,0,0,0" FontSize="12.5" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                                Command="{Binding PrintDocumentCommand}"
+                                ToolTip="طباعة (Ctrl+P)">
+                            <materialDesign:PackIcon Kind="PrinterOutline" Width="17" Height="17" />
+                        </Button>
+
+                        <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                                Command="{Binding OpenWelcomeDocumentCommand}"
+                                ToolTip="فتح دليل البداية السريعة">
+                            <materialDesign:PackIcon Kind="HelpCircleOutline" Width="17" Height="17" />
+                        </Button>
+                    </StackPanel>
+
+                    <!-- Right/End Controls: Direction Switcher + View Mode Switcher + Theme -->
+                    <StackPanel Grid.Column="2"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center">
+
+                        <!-- Document Direction Switcher (Auto / RTL / LTR) -->
+                        <Border Background="{DynamicResource App.SurfaceAlt}"
+                                BorderBrush="{DynamicResource App.Border}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="2"
+                                Margin="0,0,10,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Command="{Binding SetDirectionCommand}"
+                                        CommandParameter="Auto"
+                                        ToolTip="تحديد اتجاه النص تلقائياً لكل فقرة">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource PillSegmentButtonStyle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsAutoDirection}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource App.AccentSoft}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource App.Accent}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="AutoFix" Width="15" Height="15" VerticalAlignment="Center" />
+                                        <TextBlock Text="تلقائي" Margin="4,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Command="{Binding SetDirectionCommand}"
+                                        CommandParameter="RTL"
+                                        ToolTip="اتجاه من اليمين إلى اليسار (RTL)">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource PillSegmentButtonStyle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsRtlDirection}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource App.AccentSoft}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource App.Accent}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="FormatPilcrowArrowLeft" Width="15" Height="15" VerticalAlignment="Center" />
+                                        <TextBlock Text="RTL" Margin="4,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Command="{Binding SetDirectionCommand}"
+                                        CommandParameter="LTR"
+                                        ToolTip="اتجاه من اليسار إلى اليمين (LTR)">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource PillSegmentButtonStyle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsLtrDirection}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource App.AccentSoft}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource App.Accent}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="FormatPilcrowArrowRight" Width="15" Height="15" VerticalAlignment="Center" />
+                                        <TextBlock Text="LTR" Margin="4,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- View Mode Switcher (Editor / Split / Preview) -->
+                        <Border Background="{DynamicResource App.SurfaceAlt}"
+                                BorderBrush="{DynamicResource App.Border}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="2"
+                                Margin="0,0,10,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Button Command="{Binding SetViewModeCommand}"
+                                        CommandParameter="Editor"
+                                        ToolTip="وضع المحرر فقط">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource PillSegmentButtonStyle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsEditorOnlyMode}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource App.AccentSoft}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource App.Accent}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="FileDocumentEditOutline" Width="15" Height="15" VerticalAlignment="Center" />
+                                        <TextBlock Text="محرر" Margin="4,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Command="{Binding SetViewModeCommand}"
+                                        CommandParameter="Split"
+                                        ToolTip="عرض مقسوم: محرر + معاينة حية">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource PillSegmentButtonStyle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsSplitMode}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource App.AccentSoft}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource App.Accent}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="ViewSplitVertical" Width="15" Height="15" VerticalAlignment="Center" />
+                                        <TextBlock Text="مقسوم" Margin="4,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Command="{Binding SetViewModeCommand}"
+                                        CommandParameter="Preview"
+                                        ToolTip="وضع المعاينة فقط">
+                                    <Button.Style>
+                                        <Style TargetType="Button" BasedOn="{StaticResource PillSegmentButtonStyle}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsPreviewOnlyMode}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource App.AccentSoft}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource App.Accent}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="EyeOutline" Width="15" Height="15" VerticalAlignment="Center" />
+                                        <TextBlock Text="معاينة" Margin="4,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Theme Toggle -->
+                        <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                                Command="{Binding ToggleThemeCommand}"
+                                ToolTip="تبديل المظهر الفاتح / الداكن">
+                            <materialDesign:PackIcon Kind="ThemeLightDark" Width="18" Height="18" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </materialDesign:ColorZone>
+
+            <!-- Row 1: Markdown Formatting Toolbar -->
+            <Border Grid.Row="1"
+                    Background="{DynamicResource App.SurfaceAlt}"
+                    BorderBrush="{DynamicResource App.Border}"
+                    BorderThickness="0,0,0,1"
+                    Padding="12,5">
+                <WrapPanel VerticalAlignment="Center">
+                    <!-- Headings -->
+                    <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                            Command="{Binding SetHeadingCommand}"
+                            CommandParameter="1"
+                            ToolTip="عنوان رئيسي H1">
+                        <materialDesign:PackIcon Kind="FormatHeader1" Width="17" Height="17" />
+                    </Button>
+                    <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                            Command="{Binding SetHeadingCommand}"
+                            CommandParameter="2"
+                            ToolTip="عنوان فرعي H2">
+                        <materialDesign:PackIcon Kind="FormatHeader2" Width="17" Height="17" />
+                    </Button>
+                    <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                            Command="{Binding SetHeadingCommand}"
+                            CommandParameter="3"
+                            ToolTip="عنوان H3">
+                        <materialDesign:PackIcon Kind="FormatHeader3" Width="17" Height="17" />
+                    </Button>
+
+                    <Rectangle Style="{StaticResource ToolbarSeparatorStyle}" />
+
+                    <!-- Inline styles -->
+                    <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                            Command="{Binding ToggleBoldCommand}"
+                            ToolTip="عريض (Ctrl+B)">
+                        <materialDesign:PackIcon Kind="FormatBold" Width="17" Height="17" />
+                    </Button>
+                    <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                            Command="{Binding ToggleItalicCommand}"
+                            ToolTip="مائل (Ctrl+I)">
+                        <materialDesign:PackIcon Kind="FormatItalic" Width="17" Height="17" />
+                    </Button>
+                    <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                            Command="{Binding ToggleStrikethroughCommand}"
+                            ToolTip="مشطوب">
+                        <materialDesign:PackIcon Kind="FormatStrikethrough" Width="17" Height="17" />
+                    </Button>
+                    <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                            Command="{Binding ToggleInlineCodeCommand}"
+                            ToolTip="كود سطري (Ctrl+E)">
+                        <materialDesign:PackIcon Kind="CodeTags" Width="17" Height="17" />
+                    </Button>
+
+                    <Rectangle Style="{StaticResource ToolbarSeparatorStyle}" />
+
+                    <!-- Lists & Quote -->
+                    <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                            Command="{Binding ToggleBulletListCommand}"
+                            ToolTip="قائمة نقطية">
+                        <materialDesign:PackIcon Kind="FormatListBulleted" Width="17" Height="17" />
+                    </Button>
+                    <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                            Command="{Binding ToggleNumberedListCommand}"
+                            ToolTip="قائمة مرقمة">
+                        <materialDesign:PackIcon Kind="FormatListNumbered" Width="17" Height="17" />
+                    </Button>
+                    <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                            Command="{Binding ToggleTaskListCommand}"
+                            ToolTip="قائمة مهام تفاعلية">
+                        <materialDesign:PackIcon Kind="FormatListChecks" Width="17" Height="17" />
+                    </Button>
+                    <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                            Command="{Binding ToggleQuoteCommand}"
+                            ToolTip="اقتباس">
+                        <materialDesign:PackIcon Kind="FormatQuoteClose" Width="17" Height="17" />
+                    </Button>
+
+                    <Rectangle Style="{StaticResource ToolbarSeparatorStyle}" />
+
+                    <!-- Blocks: Code, 8x8 Table Picker, Link, Image, Divider -->
+                    <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                            Command="{Binding InsertCodeBlockCommand}"
+                            ToolTip="بلوك كود برمجي">
+                        <materialDesign:PackIcon Kind="CodeBracesBox" Width="17" Height="17" />
+                    </Button>
+
+                    <ToggleButton x:Name="TablePickerToggle"
+                                  IsChecked="{Binding IsTablePickerOpen, Mode=TwoWay}"
+                                  Background="Transparent"
+                                  BorderThickness="0"
+                                  Padding="7,5"
+                                  Cursor="Hand"
+                                  ToolTip="إدراج جدول سريع (8×8)">
+                        <materialDesign:PackIcon Kind="TablePlus"
+                                                 Width="17"
+                                                 Height="17"
+                                                 Foreground="{DynamicResource App.TextPrimary}" />
+                    </ToggleButton>
+
+                    <Popup IsOpen="{Binding IsTablePickerOpen, Mode=TwoWay}"
+                           PlacementTarget="{Binding ElementName=TablePickerToggle}"
+                           Placement="Bottom"
+                           StaysOpen="False"
+                           AllowsTransparency="True">
+                        <materialDesign:Card Margin="6"
+                                             UniformCornerRadius="10"
+                                             Background="{DynamicResource App.Surface}"
+                                             BorderBrush="{DynamicResource App.Border}"
+                                             BorderThickness="1">
+                            <controls:TablePicker x:Name="QuickTablePicker" />
+                        </materialDesign:Card>
+                    </Popup>
+
+                    <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                            Command="{Binding InsertLinkCommand}"
+                            ToolTip="إدراج رابط (Ctrl+K)">
+                        <materialDesign:PackIcon Kind="LinkVariant" Width="17" Height="17" />
+                    </Button>
+                    <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                            Command="{Binding InsertImageCommand}"
+                            ToolTip="إدراج صورة">
+                        <materialDesign:PackIcon Kind="ImageOutline" Width="17" Height="17" />
+                    </Button>
+                    <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                            Command="{Binding InsertHorizontalRuleCommand}"
+                            ToolTip="خط فاصل أفقي">
+                        <materialDesign:PackIcon Kind="Minus" Width="17" Height="17" />
+                    </Button>
+
+                    <Rectangle Style="{StaticResource ToolbarSeparatorStyle}" />
+
+                    <!-- Find / Replace / Copy / View options -->
+                    <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                            Command="{Binding OpenFindCommand}"
+                            ToolTip="بحث في المستند (Ctrl+F)">
+                        <materialDesign:PackIcon Kind="Magnify" Width="17" Height="17" />
+                    </Button>
+                    <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                            Command="{Binding OpenReplaceCommand}"
+                            ToolTip="بحث واستبدال (Ctrl+H)">
+                        <materialDesign:PackIcon Kind="FindReplace" Width="17" Height="17" />
+                    </Button>
+
+                    <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                            Command="{Binding CopyMarkdownCommand}"
+                            ToolTip="نسخ كود Markdown إلى الحافظة">
+                        <materialDesign:PackIcon Kind="ContentCopy" Width="16" Height="16" />
+                    </Button>
+                    <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                            Command="{Binding CopyHtmlCommand}"
+                            ToolTip="نسخ كود HTML الناتج إلى الحافظة">
+                        <materialDesign:PackIcon Kind="FileCodeOutline" Width="17" Height="17" />
+                    </Button>
+
+                    <Rectangle Style="{StaticResource ToolbarSeparatorStyle}" />
+
+                    <CheckBox IsChecked="{Binding SyncScroll}"
+                              Content="مزامنة التمرير"
+                              FontSize="12"
+                              Foreground="{DynamicResource App.TextPrimary}"
+                              VerticalAlignment="Center"
+                              Margin="6,0" />
+
+                    <CheckBox IsChecked="{Binding WordWrap}"
+                              Content="التفاف الأسطر"
+                              FontSize="12"
+                              Foreground="{DynamicResource App.TextPrimary}"
+                              VerticalAlignment="Center"
+                              Margin="6,0" />
+
+                    <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                            Command="{Binding ZoomInFontCommand}"
+                            ToolTip="تكبير خط المحرر">
+                        <materialDesign:PackIcon Kind="FormatFontSizeIncrease" Width="17" Height="17" />
+                    </Button>
+                    <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                            Command="{Binding ZoomOutFontCommand}"
+                            ToolTip="تصغير خط المحرر">
+                        <materialDesign:PackIcon Kind="FormatFontSizeDecrease" Width="17" Height="17" />
+                    </Button>
+                </WrapPanel>
+            </Border>
+
+            <!-- Row 2: Collapsible Find & Replace Bar -->
+            <materialDesign:Card Grid.Row="2"
+                                 Margin="12,6,12,0"
+                                 Padding="12,8"
+                                 UniformCornerRadius="8"
+                                 Background="{DynamicResource App.Surface}"
+                                 Visibility="{Binding FindReplace.IsOpen, Converter={StaticResource BoolToVis}}">
+                <WrapPanel VerticalAlignment="Center">
+                    <materialDesign:PackIcon Kind="Magnify"
+                                             Width="18"
+                                             Height="18"
+                                             Foreground="{DynamicResource App.TextMuted}"
+                                             VerticalAlignment="Center"
+                                             Margin="0,0,8,0" />
+                    <TextBox Width="210"
+                             Text="{Binding FindReplace.SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                             FontSize="13"
+                             Padding="8,4"
+                             VerticalAlignment="Center"
+                             materialDesign:HintAssist.Hint="ابحث عن نص..."
+                             materialDesign:TextFieldAssist.HasClearButton="True" />
+
+                    <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                            Command="{Binding FindReplace.FindNextCommand}"
+                            ToolTip="التالي">
+                        <materialDesign:PackIcon Kind="ChevronDown" Width="18" Height="18" />
+                    </Button>
+                    <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                            Command="{Binding FindReplace.FindPreviousCommand}"
+                            ToolTip="السابق">
+                        <materialDesign:PackIcon Kind="ChevronUp" Width="18" Height="18" />
+                    </Button>
+
+                    <CheckBox IsChecked="{Binding FindReplace.MatchCase}"
+                              Content="مطابقة حالة الأحرف"
+                              FontSize="12"
+                              Foreground="{DynamicResource App.TextPrimary}"
+                              VerticalAlignment="Center"
+                              Margin="8,0" />
+
+                    <TextBlock Text="{Binding FindReplace.MatchSummary}"
+                               FontSize="12"
+                               Foreground="{DynamicResource App.TextMuted}"
+                               VerticalAlignment="Center"
+                               Margin="6,0,12,0" />
+
+                    <StackPanel Orientation="Horizontal"
+                                Visibility="{Binding FindReplace.ShowReplace, Converter={StaticResource BoolToVis}}">
+                        <TextBox Width="190"
+                                 Text="{Binding FindReplace.ReplaceText, UpdateSourceTrigger=PropertyChanged}"
+                                 FontSize="13"
+                                 Padding="8,4"
+                                 VerticalAlignment="Center"
+                                 materialDesign:HintAssist.Hint="استبدال بـ..."
+                                 materialDesign:TextFieldAssist.HasClearButton="True" />
+                        <Button Style="{StaticResource PillSegmentButtonStyle}"
+                                Command="{Binding FindReplace.ReplaceCurrentCommand}"
+                                Content="استبدال"
+                                Margin="6,0,2,0" />
+                        <Button Style="{StaticResource PillSegmentButtonStyle}"
+                                Command="{Binding FindReplace.ReplaceAllCommand}"
+                                Content="استبدال الكل"
+                                Margin="2,0,8,0" />
+                    </StackPanel>
+
+                    <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                            Command="{Binding FindReplace.CloseCommand}"
+                            ToolTip="إغلاق شريط البحث">
+                        <materialDesign:PackIcon Kind="Close" Width="16" Height="16" />
+                    </Button>
+                </WrapPanel>
+            </materialDesign:Card>
+
+            <!-- Row 3: Multi-Document Tab Strip -->
+            <Border Grid.Row="3"
+                    Background="{DynamicResource App.WindowBackground}"
+                    Padding="12,8,12,2">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <ListBox Grid.Column="0"
+                             ItemsSource="{Binding Documents}"
+                             SelectedItem="{Binding ActiveDocument, Mode=TwoWay}"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                             ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" IsItemsHost="True" />
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="Margin" Value="0,0,6,4" />
+                                <Setter Property="Background" Value="Transparent" />
+                                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="TabBorder"
+                                                    Background="{DynamicResource App.SurfaceAlt}"
+                                                    BorderBrush="{DynamicResource App.Border}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="8"
+                                                    Padding="10,5"
+                                                    Cursor="Hand"
+                                                    ToolTip="{Binding ToolTipText}">
+                                                <Border.ContextMenu>
+                                                    <ContextMenu FlowDirection="RightToLeft">
+                                                        <MenuItem Header="تكرار التبويب"
+                                                                  Command="{Binding DataContext.DuplicateTabCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                  CommandParameter="{Binding}" />
+                                                        <MenuItem Header="إغلاق التبويب"
+                                                                  Command="{Binding DataContext.CloseTabCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                  CommandParameter="{Binding}" />
+                                                    </ContextMenu>
+                                                </Border.ContextMenu>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <materialDesign:PackIcon Kind="FileDocumentOutline"
+                                                                             Width="15"
+                                                                             Height="15"
+                                                                             Foreground="{DynamicResource App.Accent}"
+                                                                             VerticalAlignment="Center"
+                                                                             Margin="0,0,6,0" />
+                                                    <TextBlock x:Name="TabText"
+                                                               Text="{Binding TabHeader}"
+                                                               FontSize="12.5"
+                                                               FontWeight="Medium"
+                                                               Foreground="{DynamicResource App.TextPrimary}"
+                                                               VerticalAlignment="Center"
+                                                               MaxWidth="200"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <Button Style="{StaticResource ToolbarIconButtonStyle}"
+                                                            Command="{Binding DataContext.CloseTabCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            CommandParameter="{Binding}"
+                                                            Padding="3"
+                                                            MinWidth="20"
+                                                            MinHeight="20"
+                                                            Margin="6,0,0,0"
+                                                            ToolTip="إغلاق التبويب (Ctrl+W)">
+                                                        <materialDesign:PackIcon Kind="Close" Width="13" Height="13" />
+                                                    </Button>
+                                                </StackPanel>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource App.Surface}" />
+                                                    <Setter TargetName="TabBorder" Property="BorderBrush" Value="{DynamicResource App.Accent}" />
+                                                    <Setter TargetName="TabText" Property="FontWeight" Value="Bold" />
+                                                </Trigger>
+                                                <MultiTrigger>
+                                                    <MultiTrigger.Conditions>
+                                                        <Condition Property="IsMouseOver" Value="True" />
+                                                        <Condition Property="IsSelected" Value="False" />
+                                                    </MultiTrigger.Conditions>
+                                                    <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource App.Hover}" />
+                                                </MultiTrigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                    </ListBox>
+
+                    <Button Grid.Column="1"
+                            Style="{StaticResource ToolbarIconButtonStyle}"
+                            Command="{Binding NewDocumentCommand}"
+                            VerticalAlignment="Top"
+                            ToolTip="فتح تبويب جديد (Ctrl+N)">
+                        <materialDesign:PackIcon Kind="Plus" Width="18" Height="18" />
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Row 4: Split Workspace (Editor + Preview) -->
+            <Grid x:Name="WorkspaceGrid"
+                  Grid.Row="4"
+                  Margin="12,4,12,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="EditorColumn" Width="*" />
+                    <ColumnDefinition x:Name="SplitterColumn" Width="10" />
+                    <ColumnDefinition x:Name="PreviewColumn" Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Editor Card -->
+                <materialDesign:Card Grid.Column="0"
+                                     UniformCornerRadius="12"
+                                     Background="{DynamicResource App.EditorBackground}"
+                                     BorderBrush="{DynamicResource App.Border}"
+                                     BorderThickness="1"
+                                     Visibility="{Binding IsEditorVisible, Converter={StaticResource BoolToVis}}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Row="0"
+                                Background="{DynamicResource App.SurfaceAlt}"
+                                BorderBrush="{DynamicResource App.Border}"
+                                BorderThickness="0,0,0,1"
+                                Padding="12,6">
+                            <Grid>
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="CodeTags"
+                                                             Width="15"
+                                                             Height="15"
+                                                             Foreground="{DynamicResource App.Accent}"
+                                                             VerticalAlignment="Center" />
+                                    <TextBlock Text="محرر MARKDOWN"
+                                               FontSize="11.5"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource App.TextMuted}"
+                                               Margin="6,0,0,0"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding ActiveDocument.DirectionDisplay}"
+                                           FontSize="11.5"
+                                           Foreground="{DynamicResource App.TextMuted}"
+                                           HorizontalAlignment="Left"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+
+                        <TextBox x:Name="EditorTextBox"
+                                 Grid.Row="1"
+                                 Text="{Binding ActiveDocument.Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 FlowDirection="{Binding ActiveDocument.EditorFlowDirection}"
+                                 behaviors:EditorAdapter.Document="{Binding ActiveDocument}"
+                                 FontSize="{Binding EditorFontSize}"
+                                 FontFamily="Segoe UI Variable Text, Segoe UI, Cascadia Code, Consolas"
+                                 Background="{DynamicResource App.EditorBackground}"
+                                 Foreground="{DynamicResource App.EditorForeground}"
+                                 CaretBrush="{DynamicResource App.Accent}"
+                                 SelectionBrush="{DynamicResource App.Selection}"
+                                 BorderThickness="0"
+                                 Padding="18,14"
+                                 AcceptsReturn="True"
+                                 VerticalScrollBarVisibility="Auto"
+                                 HorizontalScrollBarVisibility="Auto"
+                                 VerticalContentAlignment="Top"
+                                 ScrollViewer.ScrollChanged="OnEditorScrollChanged">
+                            <TextBox.Style>
+                                <Style TargetType="TextBox">
+                                    <Setter Property="TextWrapping" Value="Wrap" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding WordWrap}" Value="False">
+                                            <Setter Property="TextWrapping" Value="NoWrap" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBox.Style>
+                        </TextBox>
+                    </Grid>
+                </materialDesign:Card>
+
+                <!-- Splitter -->
+                <GridSplitter Grid.Column="1"
+                              Width="10"
+                              HorizontalAlignment="Stretch"
+                              VerticalAlignment="Stretch"
+                              Background="Transparent"
+                              ShowsPreview="False"
+                              Visibility="{Binding IsSplitMode, Converter={StaticResource BoolToVis}}" />
+
+                <!-- Live Preview Card -->
+                <materialDesign:Card Grid.Column="2"
+                                     UniformCornerRadius="12"
+                                     Background="{DynamicResource App.Surface}"
+                                     BorderBrush="{DynamicResource App.Border}"
+                                     BorderThickness="1"
+                                     Visibility="{Binding IsPreviewVisible, Converter={StaticResource BoolToVis}}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Row="0"
+                                Background="{DynamicResource App.SurfaceAlt}"
+                                BorderBrush="{DynamicResource App.Border}"
+                                BorderThickness="0,0,0,1"
+                                Padding="12,6">
+                            <Grid>
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="EyeOutline"
+                                                             Width="15"
+                                                             Height="15"
+                                                             Foreground="{DynamicResource App.Accent}"
+                                                             VerticalAlignment="Center" />
+                                    <TextBlock Text="المعاينة الحية (GFM + RTL + KaTeX + Mermaid)"
+                                               FontSize="11.5"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource App.TextMuted}"
+                                               Margin="6,0,0,0"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <wv2:WebView2 x:Name="PreviewWebView"
+                                      Grid.Row="1"
+                                      DefaultBackgroundColor="Transparent" />
+                    </Grid>
+                </materialDesign:Card>
+
+                <!-- Snackbar Notification Host -->
+                <materialDesign:Snackbar Grid.ColumnSpan="3"
+                                         MessageQueue="{Binding MessageQueue}"
+                                         HorizontalAlignment="Center"
+                                         VerticalAlignment="Bottom"
+                                         Margin="0,0,0,8" />
+            </Grid>
+
+            <!-- Row 5: Status Bar -->
+            <Border Grid.Row="5"
+                    Background="{DynamicResource App.Surface}"
+                    BorderBrush="{DynamicResource App.Border}"
+                    BorderThickness="0,1,0,0"
+                    Padding="14,5">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center">
+                        <Button Style="{StaticResource PillSegmentButtonStyle}"
+                                Command="{Binding CycleDirectionCommand}"
+                                Padding="8,2"
+                                ToolTip="اضغط لتبديل اتجاه المستند (تلقائي / RTL / LTR)">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="SwapHorizontal"
+                                                         Width="14"
+                                                         Height="14"
+                                                         Foreground="{DynamicResource App.Accent}"
+                                                         VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding ActiveDocument.DirectionDisplay}"
+                                           FontSize="11.5"
+                                           Margin="5,0,0,0"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+
+                        <Rectangle Style="{StaticResource ToolbarSeparatorStyle}" />
+
+                        <TextBlock VerticalAlignment="Center"
+                                   FontSize="11.5"
+                                   Foreground="{DynamicResource App.TextMuted}">
+                            <Run Text="سطر " />
+                            <Run Text="{Binding ActiveDocument.CaretLine, Mode=OneWay}" FontWeight="SemiBold" />
+                            <Run Text="، عمود " />
+                            <Run Text="{Binding ActiveDocument.CaretColumn, Mode=OneWay}" FontWeight="SemiBold" />
+                        </TextBlock>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2"
+                                Orientation="Horizontal"
+                                VerticalAlignment="Center">
+                        <TextBlock VerticalAlignment="Center"
+                                   FontSize="11.5"
+                                   Foreground="{DynamicResource App.TextMuted}">
+                            <Run Text="{Binding ActiveDocument.Stats.Words, Mode=OneWay}" FontWeight="SemiBold" />
+                            <Run Text=" كلمة  •  " />
+                            <Run Text="{Binding ActiveDocument.Stats.Characters, Mode=OneWay}" FontWeight="SemiBold" />
+                            <Run Text=" حرف  •  " />
+                            <Run Text="{Binding ActiveDocument.Stats.Lines, Mode=OneWay}" FontWeight="SemiBold" />
+                            <Run Text=" سطر  •  ~" />
+                            <Run Text="{Binding ActiveDocument.Stats.ReadingMinutes, Mode=OneWay}" FontWeight="SemiBold" />
+                            <Run Text=" د قراءة" />
+                        </TextBlock>
+
+                        <Rectangle Style="{StaticResource ToolbarSeparatorStyle}" />
+
+                        <TextBlock Text="{Binding ActiveDocument.LineEndingDisplay}"
+                                   FontSize="11.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource App.TextMuted}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,10,0" />
+
+                        <TextBlock Text="{Binding ActiveDocument.EncodingDisplay}"
+                                   FontSize="11.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource App.TextMuted}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </materialDesign:DialogHost>
+</Window>

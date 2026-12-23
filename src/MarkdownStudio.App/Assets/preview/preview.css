@@ -1,0 +1,296 @@
+:root,
+html[data-theme="light"] {
+    --bg: #FFFFFF;
+    --surface: #F7F8FC;
+    --surface-code: #F4F6FB;
+    --border: #E3E6F0;
+    --text: #1F2430;
+    --text-muted: #656E82;
+    --accent: #5B6AD0;
+    --accent-soft: #ECEEFB;
+    --link: #4B5AC7;
+    --quote-bg: #F6F7FC;
+    --table-stripe: #FAFBFD;
+    --note: #3B82F6;
+    --tip: #10B981;
+    --important: #8B5CF6;
+    --warning: #F59E0B;
+    --caution: #EF4444;
+    color-scheme: light;
+}
+
+html[data-theme="dark"] {
+    --bg: #1C1F26;
+    --surface: #232730;
+    --surface-code: #16181E;
+    --border: #2E3440;
+    --text: #E4E7EE;
+    --text-muted: #9BA3B5;
+    --accent: #8B98F5;
+    --accent-soft: #282D46;
+    --link: #9AA6FF;
+    --quote-bg: #222631;
+    --table-stripe: #20242D;
+    --note: #60A5FA;
+    --tip: #34D399;
+    --important: #A78BFA;
+    --warning: #FBBF24;
+    --caution: #F87171;
+    color-scheme: dark;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI Variable Text", "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.78;
+    -webkit-font-smoothing: antialiased;
+}
+
+.markdown-body {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 28px 36px 64px;
+    word-wrap: break-word;
+}
+
+.markdown-body > *:first-child {
+    margin-top: 0 !important;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--text);
+    font-weight: 700;
+    line-height: 1.35;
+    margin-top: 1.5em;
+    margin-bottom: 0.6em;
+}
+
+h1 {
+    font-size: 1.95rem;
+    padding-bottom: 0.35em;
+    border-bottom: 1px solid var(--border);
+}
+
+h2 {
+    font-size: 1.5rem;
+    padding-bottom: 0.28em;
+    border-bottom: 1px solid var(--border);
+}
+
+h3 { font-size: 1.24rem; }
+h4 { font-size: 1.08rem; }
+h5, h6 { font-size: 0.96rem; color: var(--text-muted); }
+
+p {
+    margin: 0 0 1em;
+}
+
+a {
+    color: var(--link);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--border);
+    margin: 1.8em 0;
+}
+
+ul, ol {
+    margin: 0 0 1em;
+    padding-inline-start: 1.8em;
+}
+
+li + li {
+    margin-top: 0.28em;
+}
+
+li.task-list-item,
+ul.contains-task-list li {
+    list-style: none;
+}
+
+ul.contains-task-list {
+    padding-inline-start: 0.4em;
+}
+
+input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin-inline-end: 0.55em;
+    vertical-align: -2px;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+blockquote {
+    margin: 0 0 1.1em;
+    padding: 0.65em 1.1em;
+    background: var(--quote-bg);
+    border-inline-start: 4px solid var(--accent);
+    border-radius: 8px;
+    color: var(--text);
+}
+
+blockquote > :last-child {
+    margin-bottom: 0;
+}
+
+/* Code, math and diagrams are ALWAYS LTR even inside Arabic paragraphs */
+code, pre, kbd, samp {
+    font-family: "Cascadia Code", "Consolas", "Courier New", monospace;
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
+:not(pre) > code {
+    background: var(--surface-code);
+    border: 1px solid var(--border);
+    padding: 0.14em 0.42em;
+    border-radius: 6px;
+    font-size: 0.88em;
+}
+
+pre {
+    direction: ltr;
+    text-align: left;
+    background: var(--surface-code);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    overflow-x: auto;
+    margin: 0 0 1.2em;
+    line-height: 1.55;
+}
+
+pre code {
+    background: transparent !important;
+    padding: 0 !important;
+    border: 0;
+    font-size: 0.9em;
+}
+
+.katex, .katex-display {
+    direction: ltr;
+    unicode-bidi: isolate;
+}
+
+.mermaid {
+    direction: ltr;
+    text-align: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin: 0 0 1.2em;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 0 0 1.25em;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+th, td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    border-inline-end: 1px solid var(--border);
+    text-align: start;
+}
+
+th:last-child, td:last-child {
+    border-inline-end: 0;
+}
+
+tr:last-child td {
+    border-bottom: 0;
+}
+
+th {
+    background: var(--surface);
+    font-weight: 600;
+}
+
+tbody tr:nth-child(even) {
+    background: var(--table-stripe);
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+}
+
+/* GitHub-style Alerts (> [!NOTE], > [!TIP], > [!IMPORTANT], > [!WARNING], > [!CAUTION]) */
+.markdown-alert {
+    padding: 0.8em 1.1em;
+    margin-bottom: 1.1em;
+    border-inline-start: 4px solid var(--note);
+    border-radius: 8px;
+    background: var(--surface);
+}
+
+.markdown-alert-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    margin: 0 0 0.35em;
+}
+
+.markdown-alert-title svg {
+    fill: currentColor;
+    width: 16px;
+    height: 16px;
+}
+
+.markdown-alert-note { border-inline-start-color: var(--note); }
+.markdown-alert-note .markdown-alert-title { color: var(--note); }
+
+.markdown-alert-tip { border-inline-start-color: var(--tip); }
+.markdown-alert-tip .markdown-alert-title { color: var(--tip); }
+
+.markdown-alert-important { border-inline-start-color: var(--important); }
+.markdown-alert-important .markdown-alert-title { color: var(--important); }
+
+.markdown-alert-warning { border-inline-start-color: var(--warning); }
+.markdown-alert-warning .markdown-alert-title { color: var(--warning); }
+
+.markdown-alert-caution { border-inline-start-color: var(--caution); }
+.markdown-alert-caution .markdown-alert-title { color: var(--caution); }
+
+.footnotes {
+    margin-top: 2.5em;
+    padding-top: 1em;
+    border-top: 1px solid var(--border);
+    font-size: 0.92em;
+    color: var(--text-muted);
+}
+
+@media print {
+    body {
+        background: #FFFFFF;
+        color: #000000;
+    }
+    .markdown-body {
+        max-width: none;
+        padding: 0;
+    }
+}

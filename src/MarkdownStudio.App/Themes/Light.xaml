@@ -1,0 +1,22 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Light palette: soft neutrals with a muted indigo accent. Swapped at runtime by ThemeService. -->
+    <SolidColorBrush x:Key="App.WindowBackground" Color="#F3F4F8" />
+    <SolidColorBrush x:Key="App.Surface" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="App.SurfaceAlt" Color="#F8F9FC" />
+    <SolidColorBrush x:Key="App.Border" Color="#E4E7EF" />
+    <SolidColorBrush x:Key="App.TextPrimary" Color="#1F2430" />
+    <SolidColorBrush x:Key="App.TextMuted" Color="#6B7385" />
+    <SolidColorBrush x:Key="App.Accent" Color="#5B6AD0" />
+    <SolidColorBrush x:Key="App.AccentForeground" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="App.AccentSoft" Color="#ECEEFB" />
+    <SolidColorBrush x:Key="App.Hover" Color="#EEF0F5" />
+    <SolidColorBrush x:Key="App.EditorBackground" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="App.EditorForeground" Color="#23293A" />
+    <SolidColorBrush x:Key="App.Selection" Color="#B9C2F2" />
+    <SolidColorBrush x:Key="App.Danger" Color="#C25B52" />
+    <SolidColorBrush x:Key="App.Warning" Color="#D59A3A" />
+    <SolidColorBrush x:Key="App.Success" Color="#4E9A78" />
+    <Color x:Key="App.ShadowColor">#1A2340</Color>
+    <system:Double xmlns:system="clr-namespace:System;assembly=System.Runtime" x:Key="App.ShadowOpacity">0.08</system:Double>
+</ResourceDictionary>

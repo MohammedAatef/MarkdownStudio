@@ -1,5 +1,4 @@
 using System.IO;
-using System.Text.RegularExpressions;
 using System.Windows;
 using Microsoft.Win32;
 
@@ -15,10 +14,6 @@ public enum UnsavedDecision
 public static class DialogService
 {
     private const string MarkdownFilter = "ملفات Markdown (*.md;*.markdown;*.mdown;*.mkd;*.mdx)|*.md;*.markdown;*.mdown;*.mkd;*.mdx|ملفات نصية (*.txt)|*.txt|كل الملفات (*.*)|*.*";
-
-    private static readonly Regex GitHubBlobRegex = new(
-        @"^https?://github\.com/(?<owner>[^/]+)/(?<repo>[^/]+)/blob/(?<rest>.+)$",
-        RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     public static string[]? PickOpenMarkdownFiles()
     {
@@ -87,19 +82,6 @@ public static class DialogService
             MessageBoxResult.No => UnsavedDecision.Discard,
             _ => UnsavedDecision.Cancel,
         };
-    }
-
-    /// <summary>Converts standard GitHub blob links to raw links so importing a GitHub README URL works directly.</summary>
-    public static string NormalizeMarkdownUrl(string url)
-    {
-        string trimmed = url.Trim();
-        Match match = GitHubBlobRegex.Match(trimmed);
-        if (match.Success)
-        {
-            return $"https://raw.githubusercontent.com/{match.Groups["owner"].Value}/{match.Groups["repo"].Value}/{match.Groups["rest"].Value}";
-        }
-
-        return trimmed;
     }
 
     private static string EnsureExtension(string fileName, string extension)

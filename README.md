@@ -1,6 +1,6 @@
 # Markdown Studio — محرر وعارض Markdown يدعم RTL
 
-محرر وعارض ملفات **Markdown (`.md`)** مكتبي متكامل مبني بـ **C# / WPF (.NET 5 — `net5.0-windows`)** مع دعم أصيل للكتابة من اليمين إلى اليسار (**RTL**) جنباً إلى جنب مع النصوص الإنجليزية والأكواد البرمجية (**LTR**)، مستوحى من [Markdown Viewer](https://markdownviewer.pages.dev).
+محرر وعارض ملفات **Markdown (`.md`)** مكتبي متكامل مبني بـ **C# / WPF (.NET 8 — `net8.0-windows`)** مع دعم أصيل للكتابة من اليمين إلى اليسار (**RTL**) جنباً إلى جنب مع النصوص الإنجليزية والأكواد البرمجية (**LTR**)، مستوحى من [Markdown Viewer](https://markdownviewer.pages.dev).
 
 ---
 

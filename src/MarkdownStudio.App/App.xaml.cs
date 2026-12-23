@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using MarkdownStudio.App.Services;
@@ -17,7 +18,8 @@ public partial class App : Application
                 Path.Combine(AppPaths.LogsDirectory, "markdownstudio-.log"),
                 rollingInterval: RollingInterval.Day,
                 retainedFileCountLimit: 14,
-                flushToDiskInterval: TimeSpan.FromSeconds(1))
+                flushToDiskInterval: TimeSpan.FromSeconds(1),
+                formatProvider: CultureInfo.InvariantCulture)
             .CreateLogger();
 
         DispatcherUnhandledException += (_, args) =>

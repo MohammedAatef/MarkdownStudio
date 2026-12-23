@@ -1,0 +1,9 @@
+<Project>
+
+  <PropertyGroup>
+    <!-- .NET analyzers (CAxxxx) + code style at the recommended level for every project. -->
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+  </PropertyGroup>
+
+</Project>

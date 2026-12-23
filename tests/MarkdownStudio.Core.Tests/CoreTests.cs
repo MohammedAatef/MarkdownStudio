@@ -152,7 +152,11 @@ public class MarkdownFileTests : IDisposable
 
     public MarkdownFileTests() => Directory.CreateDirectory(_dir);
 
-    public void Dispose() => Directory.Delete(_dir, recursive: true);
+    public void Dispose()
+    {
+        GC.SuppressFinalize(this);
+        Directory.Delete(_dir, recursive: true);
+    }
 
     [Fact]
     public async Task SaveAndLoad_PreservesEncodingAndLineEndings()

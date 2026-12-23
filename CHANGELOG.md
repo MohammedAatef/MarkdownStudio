@@ -4,19 +4,20 @@
 
 ## [Unreleased]
 
+### Changed
+- تفكيك `MainViewModel` إلى 4 ملفات partial وسحب المنطق النقي إلى `Core` (`SessionRestore`, `SessionPolicy`, `SettingsPolicy`, `MarkdownUrl`, `UntitledNumber`).
+- تغطية الاختبارات ارتفعت إلى **88.6% سطر / 75.6% فرع** (87 اختبار) بعد أن كانت 55 اختباراً.
+
+### Added
+- `LICENSE` (MIT)، `CHANGELOG.md`، `.editorconfig`، `Directory.Build.props` (analyzers)، `.github/dependabot.yml`.
+- خطوة `dotnet format --verify-no-changes` في الـ CI.
+
 ## [1.1.0] - 2026-12-23
 
 ### Changed
 - ترقية المشروع من .NET 5 (منتهي الدعم) إلى **.NET 8 LTS** (`net8.0-windows` للواجهة، `net8.0` للـ Core والاختبارات).
-- تفكيك `MainViewModel` إلى 4 ملفات partial وسحب المنطق النقي إلى `Core` (`SessionRestore`, `SessionPolicy`, `SettingsPolicy`, `MarkdownUrl`, `UntitledNumber`).
-- تغطية الاختبارات ارتفعت إلى **88.6% سطر / 75.6% فرع** (87 اختبار) بعد أن كانت 55 اختباراً.
 - إضافة `global.json` لتثبيت إصدار SDK 8.
 - وصف الـ Release على GitHub أصبح تلقائياً ويتضمن متطلبات التشغيل.
-
-### Added
-- CI على GitHub Actions: `restore` → `build` → `test` على كل push و Pull Request.
-- Release workflow تلقائي عند إنشاء Tag بصيغة `v*` يرفع الـ zip إلى GitHub Releases.
-- `.gitignore`، `LICENSE` (MIT)، وتكوين Dependabot.
 
 ### Removed
 - كل إعدادات تجاوز نهاية الدعم (`RollForward`, `CheckEolTargetFramework`, `SuppressTfmSupportBuildWarnings`).
@@ -25,4 +26,5 @@
 
 ### Added
 - أول إصدار عام: محرر وعارض Markdown لـ Windows مع دعم RTL/LTR، معاينة حية، تبويبات متعددة، بحث واستبدال، تصدير HTML/PDF، ثيم فاتح وداكن.
+- CI على GitHub Actions (build + test) و Release workflow تلقائي عند الـ Tag.
 - 55 اختبار وحدة لمكتبة `MarkdownStudio.Core`.

@@ -1,0 +1,13 @@
+root = true
+
+[*.cs]
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+
+# Modernization suggestion (use ArgumentNullException.ThrowIfNull), tracked but not a build warning.
+dotnet_diagnostic.CA1510.severity = suggestion
+
+[tests/**/*.cs]
+# xUnit convention: Method_Scenario_ExpectedResult
+dotnet_diagnostic.CA1707.severity = none
